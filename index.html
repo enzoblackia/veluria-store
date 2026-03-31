@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VELURIA — Sculpt Ribbed Leggings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&family=Outfit:wght@200;300;400;500;600&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300;1,400&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollToPlugin.min.js"></script>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+body{font-family:'DM Sans',sans-serif;color:#1A1A1A;background:#fff;overflow-x:hidden}
+img{display:block;max-width:100%;height:auto}
+a{text-decoration:none;color:inherit}
+button{cursor:pointer;font-family:inherit}
+
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:#FDF2F8}
+::-webkit-scrollbar-thumb{background:#E8A0BF;border-radius:3px}
+
+@keyframes marquee{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(232,160,191,.4)}50%{box-shadow:0 0 0 10px rgba(232,160,191,0)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes shimmer{0%{left:-100%}100%{left:100%}}
+
+/* ─── VARIABLES ─── */
+:root{
+  --rose:#E8A0BF;--rose-dark:#C97B9E;--rose-light:#FDF2F8;--rose-pale:#FFF5F9;
+  --rose-mid:#F3D1E0;--rose-deep:#B5648A;--black:#1A1A1A;--gray:#6B7280;
+  --gray-light:#9CA3AF;--gray-pale:#F9FAFB;
+  --ff-display:'Cormorant Garamond',Georgia,serif;
+  --ff-body:'DM Sans',sans-serif;
+  --ff-accent:'Outfit',sans-serif;
+}
+
+/* ─── LOADER ─── */
+.loader{position:fixed;inset:0;z-index:99999;background:#1A1A1A;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.loader-brand{font-family:var(--ff-display);font-size:clamp(42px,8vw,80px);font-weight:300;letter-spacing:14px;color:#fff;text-transform:uppercase;opacity:0}
+.loader-line{width:0;height:1px;background:linear-gradient(90deg,transparent,var(--rose),transparent);margin-top:20px}
+.loader-tag{font-family:var(--ff-accent);font-size:11px;letter-spacing:4px;text-transform:uppercase;color:var(--rose);margin-top:16px;opacity:0}
+
+/* ─── ANNOUNCE ─── */
+.announce{background:linear-gradient(90deg,#1A1A1A,#2D2D2D);height:36px;overflow:hidden;display:flex;align-items:center}
+.announce-track{display:flex;white-space:nowrap;animation:marquee 30s linear infinite;font-family:var(--ff-accent);font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:var(--rose-mid)}
+
+/* ─── NAV ─── */
+.nav{position:fixed;top:36px;left:0;right:0;z-index:1000;height:70px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(20px,5vw,80px);transition:all .5s cubic-bezier(.22,1,.36,1)}
+.nav.scrolled{top:0;background:rgba(255,255,255,.94);backdrop-filter:blur(20px) saturate(180%);border-bottom:1px solid rgba(232,160,191,.15)}
+.nav-brand{font-family:var(--ff-display);font-size:26px;font-weight:400;letter-spacing:6px;text-transform:uppercase}
+.nav-links{display:flex;align-items:center;gap:28px}
+.nav-links a{font-family:var(--ff-accent);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gray);position:relative;transition:color .3s}
+.nav-links a:hover{color:var(--rose-dark)}
+.nav-links a::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:1px;background:var(--rose);transition:width .3s}
+.nav-links a:hover::after{width:100%}
+.cart-icon{position:relative}
+.cart-badge{position:absolute;top:-6px;right:-8px;width:18px;height:18px;border-radius:50%;background:var(--rose);color:#fff;font-size:10px;font-family:var(--ff-accent);font-weight:600;display:flex;align-items:center;justify-content:center;transform:scale(0);transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.cart-badge.show{transform:scale(1)}
+
+/* ─── HERO ─── */
+.hero{height:100vh;display:flex;position:relative;overflow:hidden;background:#fff}
+.hero-left{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 clamp(32px,5vw,100px);z-index:2}
+.hero-right{flex:1;position:relative;overflow:hidden}
+.hero-right img{width:100%;height:100%;object-fit:cover}
+.hero-right::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#fff 0%,transparent 15%)}
+
+.hero-badge{display:inline-flex;align-items:center;gap:8px;padding:8px 20px;border-radius:100px;background:linear-gradient(135deg,rgba(232,160,191,.12),rgba(243,209,224,.2));border:1px solid rgba(232,160,191,.25);margin-bottom:28px;opacity:0;width:fit-content}
+.badge-dot{width:6px;height:6px;border-radius:50%;background:var(--rose);animation:pulse 2s infinite}
+.badge-text{font-family:var(--ff-accent);font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--rose-dark);font-weight:500}
+
+.hero h1{font-family:var(--ff-display);font-size:clamp(48px,7vw,96px);font-weight:300;letter-spacing:10px;text-transform:uppercase;line-height:1;margin-bottom:8px}
+.hero h1 .char{display:inline-block;opacity:0;transform:translateY(100%)}
+.hero-divider{width:60px;height:1px;background:linear-gradient(90deg,var(--rose),transparent);margin:16px 0;transform:scaleX(0);transform-origin:left}
+.hero h2{font-family:var(--ff-display);font-size:clamp(20px,2.5vw,30px);font-weight:400;font-style:italic;color:var(--rose-dark);letter-spacing:3px;margin-bottom:20px;opacity:0}
+.hero-tagline{font-family:var(--ff-accent);font-size:clamp(12px,1.1vw,14px);letter-spacing:4px;text-transform:uppercase;color:var(--gray-light);font-weight:300;margin-bottom:32px;opacity:0}
+
+.hero-price{display:flex;align-items:baseline;gap:12px;margin-bottom:36px;opacity:0}
+.price-main{font-family:var(--ff-display);font-size:46px;font-weight:500}
+.price-decimal{font-family:var(--ff-display);font-size:26px;font-weight:300;margin-left:-8px}
+.price-old{font-family:var(--ff-accent);font-size:17px;color:var(--gray-light);text-decoration:line-through}
+.price-badge{font-family:var(--ff-accent);font-size:11px;font-weight:500;color:#fff;background:var(--rose-dark);padding:4px 14px;border-radius:100px;letter-spacing:1px}
+
+.hero-cta{font-family:var(--ff-accent);font-size:13px;font-weight:500;letter-spacing:3px;text-transform:uppercase;color:#fff;background:linear-gradient(135deg,#C97B9E,#E8A0BF);border:none;padding:18px 52px;border-radius:100px;box-shadow:0 8px 32px rgba(201,123,158,.3);transition:all .4s cubic-bezier(.22,1,.36,1);opacity:0;position:relative;overflow:hidden;font-size:13px}
+.hero-cta:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 14px 40px rgba(201,123,158,.45)}
+.hero-cta::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.2),transparent);transition:left .5s}
+.hero-cta:hover::before{left:100%}
+
+.scroll-hint{position:absolute;bottom:32px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;opacity:0}
+.scroll-hint span{font-family:var(--ff-accent);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gray-light)}
+.scroll-hint-line{width:1px;height:0;background:linear-gradient(to bottom,var(--rose-mid),transparent)}
+
+/* ─── IMAGE BANNER ─── */
+.img-banner{display:grid;grid-template-columns:1fr 1fr;min-height:80vh;overflow:hidden}
+.img-banner-left{position:relative;overflow:hidden}
+.img-banner-left img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s cubic-bezier(.22,1,.36,1)}
+.img-banner-left:hover img{transform:scale(1.04)}
+.img-banner-right{display:flex;flex-direction:column;justify-content:center;padding:clamp(32px,5vw,80px);background:var(--rose-light)}
+.img-banner-right .section-tag{margin-bottom:12px}
+.img-banner-right h2{font-family:var(--ff-display);font-size:clamp(30px,3.5vw,48px);font-weight:300;line-height:1.2;margin-bottom:20px}
+.img-banner-right h2 i{color:var(--rose-dark)}
+.img-banner-right p{font-size:15px;line-height:1.8;color:var(--gray);max-width:440px;margin-bottom:28px}
+.img-banner-right .cta-link{font-family:var(--ff-accent);font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--rose-dark);display:inline-flex;align-items:center;gap:8px;transition:gap .3s}
+.img-banner-right .cta-link:hover{gap:14px}
+@media(max-width:768px){.img-banner{grid-template-columns:1fr}.hero{flex-direction:column;height:auto;min-height:100vh}.hero-right{min-height:50vh}}
+
+/* ─── FEATURED COLLECTION ─── */
+.featured{padding:clamp(80px,10vw,140px) 0;overflow:hidden}
+.featured-header{display:flex;align-items:end;justify-content:space-between;padding:0 clamp(20px,5vw,80px);margin-bottom:48px}
+.featured-header h2{font-family:var(--ff-display);font-size:clamp(30px,3.5vw,48px);font-weight:300}
+.featured-header h2 i{color:var(--rose-dark)}
+.featured-nav{display:flex;gap:8px}
+.featured-nav button{width:44px;height:44px;border-radius:50%;border:1px solid #E5E7EB;background:#fff;font-size:18px;color:var(--gray);transition:all .3s}
+.featured-nav button:hover{border-color:var(--rose);color:var(--rose-dark);background:var(--rose-light)}
+
+.featured-track{display:flex;gap:24px;padding:0 clamp(20px,5vw,80px);cursor:grab}
+.featured-track:active{cursor:grabbing}
+.product-card{flex:0 0 280px;position:relative;transition:transform .4s cubic-bezier(.22,1,.36,1)}
+.product-card:hover{transform:translateY(-8px)}
+.product-card-img{width:280px;height:370px;border-radius:18px;overflow:hidden;position:relative;background:var(--gray-pale);margin-bottom:16px}
+.product-card-img img{width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.22,1,.36,1)}
+.product-card:hover .product-card-img img{transform:scale(1.06)}
+.product-card-tag{position:absolute;top:12px;left:12px;font-family:var(--ff-accent);font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--rose-dark);background:rgba(255,255,255,.92);backdrop-filter:blur(8px);padding:5px 12px;border-radius:100px}
+.product-card-colors{position:absolute;bottom:12px;left:12px;display:flex;gap:4px}
+.product-card-colors span{width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.product-card h3{font-family:var(--ff-accent);font-size:14px;font-weight:500;margin-bottom:4px}
+.product-card .card-price{display:flex;align-items:baseline;gap:8px}
+.product-card .card-price .now{font-family:var(--ff-display);font-size:22px;font-weight:500}
+.product-card .card-price .was{font-family:var(--ff-accent);font-size:13px;color:var(--gray-light);text-decoration:line-through}
+
+/* ─── PRODUCT DETAIL ─── */
+.product-detail{padding:clamp(60px,10vw,120px) clamp(20px,5vw,80px);max-width:1300px;margin:0 auto}
+.product-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,4vw,72px);align-items:start}
+@media(max-width:768px){.product-grid{grid-template-columns:1fr}}
+
+.gallery{position:relative}
+.gallery-main{width:100%;aspect-ratio:3/4;border-radius:20px;overflow:hidden;position:relative}
+.gallery-main img{width:100%;height:100%;object-fit:cover;transition:opacity .5s ease}
+.gallery-main .tag-best{position:absolute;top:16px;right:16px;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);padding:7px 14px;border-radius:100px;font-family:var(--ff-accent);font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--rose-dark)}
+.thumb-strip{display:flex;gap:10px;margin-top:14px}
+.thumb{width:72px;height:90px;border-radius:12px;overflow:hidden;cursor:pointer;border:2px solid transparent;transition:all .3s;opacity:.5}
+.thumb.active{border-color:var(--rose-dark);opacity:1;transform:scale(1.05)}
+.thumb img{width:100%;height:100%;object-fit:cover}
+
+.detail-right{opacity:0}
+.breadcrumb{font-family:var(--ff-accent);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gray-light);margin-bottom:16px}
+.product-title{font-family:var(--ff-display);font-size:clamp(32px,3.5vw,48px);font-weight:400;line-height:1.15;margin-bottom:8px}
+.product-title i{font-weight:300;color:var(--rose-dark)}
+
+.rating-row{display:flex;align-items:center;gap:8px;margin-bottom:20px}
+.stars svg{width:14px;height:14px}
+.rating-text{font-family:var(--ff-accent);font-size:12px;color:var(--gray)}
+
+.detail-price{display:flex;align-items:baseline;gap:12px;margin-bottom:24px}
+.detail-price-main{font-family:var(--ff-display);font-size:38px;font-weight:500}
+.detail-price-old{font-family:var(--ff-accent);font-size:16px;color:var(--gray-light);text-decoration:line-through}
+.detail-price-save{font-family:var(--ff-accent);font-size:11px;font-weight:600;color:var(--rose-dark);background:var(--rose-light);padding:4px 10px;border-radius:6px}
+
+.detail-desc{font-size:14px;line-height:1.8;color:var(--gray);margin-bottom:28px;max-width:440px}
+.detail-divider{height:1px;background:linear-gradient(90deg,var(--rose-mid),transparent);margin-bottom:24px}
+
+.selector-label{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.selector-label span:first-child{font-family:var(--ff-accent);font-size:12px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase}
+.selector-label .val{font-family:var(--ff-accent);font-size:12px;color:var(--rose-dark)}
+.selector-label .guide{font-family:var(--ff-accent);font-size:11px;color:var(--rose-dark);text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-decoration-color:var(--rose-mid)}
+
+.color-swatches{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:24px}
+.swatch{width:36px;height:36px;border-radius:50%;border:none;outline:2px solid transparent;outline-offset:3px;transition:all .3s}
+.swatch.active{outline-color:var(--rose-dark);transform:scale(1.18)}
+
+.size-buttons{display:flex;gap:8px;margin-bottom:24px}
+.size-btn{width:52px;height:46px;border-radius:10px;border:1px solid #E5E7EB;background:#fff;font-family:var(--ff-accent);font-size:13px;font-weight:500;transition:all .3s}
+.size-btn.active{border:2px solid var(--rose-dark);background:var(--rose-light);color:var(--rose-dark)}
+
+.qty-row{margin-bottom:28px}
+.qty-ctrl{display:inline-flex;align-items:center;border:1px solid #E5E7EB;border-radius:10px;overflow:hidden}
+.qty-btn{width:44px;height:44px;border:none;background:transparent;font-family:var(--ff-accent);font-size:18px;color:var(--gray);transition:background .2s}
+.qty-btn:hover{background:var(--rose-light)}
+.qty-val{width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-family:var(--ff-accent);font-size:14px;font-weight:500}
+
+.add-to-cart{width:100%;padding:18px 32px;border-radius:14px;border:none;background:linear-gradient(135deg,#1A1A1A,#2D2D2D);color:#fff;font-family:var(--ff-accent);font-size:13px;font-weight:500;letter-spacing:3px;text-transform:uppercase;box-shadow:0 4px 20px rgba(0,0,0,.15);transition:all .4s cubic-bezier(.22,1,.36,1);position:relative;overflow:hidden}
+.add-to-cart:hover{background:linear-gradient(135deg,#C97B9E,#E8A0BF);transform:translateY(-2px);box-shadow:0 10px 36px rgba(201,123,158,.4)}
+.add-to-cart::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.15),transparent);transition:left .6s}
+.add-to-cart:hover::before{left:100%}
+
+.trust-row-mini{display:flex;justify-content:center;gap:24px;margin-top:20px;flex-wrap:wrap}
+.trust-item{font-family:var(--ff-accent);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--gray-light);display:flex;align-items:center;gap:5px}
+
+/* ─── Accordion Specs ─── */
+.accordion{margin-top:28px;border-top:1px solid #E5E7EB}
+.accordion-item{border-bottom:1px solid #E5E7EB}
+.accordion-btn{width:100%;display:flex;align-items:center;justify-content:space-between;padding:16px 0;background:none;border:none;font-family:var(--ff-accent);font-size:13px;font-weight:500;letter-spacing:.5px;color:var(--black);text-align:left}
+.accordion-btn svg{transition:transform .3s}
+.accordion-btn.open svg{transform:rotate(180deg)}
+.accordion-content{max-height:0;overflow:hidden;transition:max-height .4s cubic-bezier(.22,1,.36,1)}
+.accordion-content-inner{padding:0 0 16px;font-size:13px;line-height:1.8;color:var(--gray)}
+
+/* ─── FEATURES ─── */
+.features{padding:clamp(80px,10vw,140px) clamp(20px,5vw,80px);background:var(--rose-light);position:relative}
+.features::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--rose-mid),transparent)}
+.features-inner{max-width:1100px;margin:0 auto}
+.section-header{text-align:center;margin-bottom:56px}
+.section-tag{font-family:var(--ff-accent);font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--rose-dark);display:block;margin-bottom:12px}
+.section-title{font-family:var(--ff-display);font-size:clamp(32px,4vw,52px);font-weight:300}
+.section-title i{color:var(--rose-dark)}
+.feature-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:24px}
+.feature-card{background:#fff;border-radius:20px;padding:clamp(28px,3vw,40px);border:1px solid rgba(232,160,191,.15);transition:all .4s cubic-bezier(.22,1,.36,1);opacity:0;transform:translateY(40px)}
+.feature-card:hover{transform:translateY(-8px);box-shadow:0 24px 56px rgba(232,160,191,.15);border-color:var(--rose)}
+.feature-icon{width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,var(--rose-light),var(--rose-pale));display:flex;align-items:center;justify-content:center;margin-bottom:20px}
+.feature-card h3{font-family:var(--ff-accent);font-size:15px;font-weight:500;margin-bottom:8px}
+.feature-card p{font-size:13px;color:var(--gray);line-height:1.6}
+
+/* ─── COMPARISON ─── */
+.comparison{padding:clamp(80px,10vw,140px) clamp(20px,5vw,80px);max-width:900px;margin:0 auto}
+.comp-table{border-radius:24px;overflow:hidden;border:1px solid rgba(232,160,191,.2)}
+.comp-header{display:grid;grid-template-columns:1fr 120px 120px;padding:18px 28px;background:linear-gradient(135deg,#1A1A1A,#2D2D2D);color:#fff}
+.comp-header span{font-family:var(--ff-accent);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;text-align:center}
+.comp-header span:first-child{text-align:left}
+.comp-row{display:grid;grid-template-columns:1fr 120px 120px;padding:16px 28px;border-top:1px solid rgba(232,160,191,.08);opacity:0;transform:translateX(-30px)}
+.comp-row:nth-child(even){background:var(--rose-pale)}
+.comp-row span{font-size:13px}
+.comp-row span:not(:first-child){text-align:center;font-size:16px}
+
+/* ─── REVIEWS ─── */
+.reviews{padding:clamp(80px,10vw,140px) clamp(20px,5vw,80px)}
+.reviews-inner{max-width:1100px;margin:0 auto}
+.review-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px;margin-top:48px}
+.review-card{background:#fff;border-radius:20px;padding:32px;border:1px solid rgba(232,160,191,.15);transition:all .4s cubic-bezier(.22,1,.36,1);opacity:0;transform:translateY(40px)}
+.review-card:hover{transform:translateY(-6px);box-shadow:0 20px 52px rgba(232,160,191,.12)}
+.review-stars{display:flex;gap:2px;margin-bottom:16px}
+.review-text{font-size:14px;line-height:1.7;font-style:italic;margin-bottom:20px}
+.review-author{display:flex;align-items:center;gap:12px}
+.review-avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--ff-accent);font-size:12px;font-weight:600;color:#fff}
+.review-name{font-family:var(--ff-accent);font-size:13px;font-weight:500;display:flex;align-items:center;gap:5px}
+.review-meta{font-family:var(--ff-accent);font-size:11px;color:var(--gray-light)}
+
+/* ─── CTA BANNER ─── */
+.cta-banner{position:relative;min-height:50vh;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#1A1A1A}
+.cta-banner img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.35}
+.cta-banner-content{position:relative;z-index:2;text-align:center;padding:40px;max-width:600px}
+.cta-banner-content h2{font-family:var(--ff-display);font-size:clamp(32px,5vw,56px);font-weight:300;color:#fff;margin-bottom:16px}
+.cta-banner-content p{font-family:var(--ff-accent);font-size:14px;color:rgba(255,255,255,.7);letter-spacing:1px;margin-bottom:32px}
+.cta-banner-content button{font-family:var(--ff-accent);font-size:13px;font-weight:500;letter-spacing:3px;text-transform:uppercase;color:var(--black);background:#fff;border:none;padding:18px 52px;border-radius:100px;transition:all .4s}
+.cta-banner-content button:hover{background:var(--rose);color:#fff;transform:translateY(-3px);box-shadow:0 12px 40px rgba(232,160,191,.4)}
+
+/* ─── TRUST SECTION ─── */
+.trust-section{padding:clamp(48px,8vw,80px) clamp(20px,5vw,80px);background:var(--rose-light);border-top:1px solid var(--rose-mid)}
+.trust-grid{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:32px}
+.trust-block{text-align:center;opacity:0;transform:translateY(20px)}
+.trust-block h4{font-family:var(--ff-accent);font-size:13px;font-weight:500;margin-top:12px;margin-bottom:4px}
+.trust-block p{font-size:12px;color:var(--gray)}
+
+/* ─── FLOATING BAR ─── */
+.floating-bar{position:fixed;bottom:-80px;left:0;right:0;z-index:999;background:rgba(255,255,255,.95);backdrop-filter:blur(20px) saturate(180%);border-top:1px solid rgba(232,160,191,.2);padding:12px clamp(16px,4vw,40px);display:flex;align-items:center;justify-content:space-between;transition:bottom .5s cubic-bezier(.22,1,.36,1);box-shadow:0 -4px 30px rgba(0,0,0,.06)}
+.floating-bar.show{bottom:0}
+.float-left{display:flex;align-items:center;gap:12px}
+.float-thumb{width:42px;height:52px;border-radius:8px;overflow:hidden}
+.float-thumb img{width:100%;height:100%;object-fit:cover}
+.float-name{font-family:var(--ff-accent);font-size:13px;font-weight:500}
+.float-color{font-family:var(--ff-accent);font-size:11px;color:var(--gray)}
+.float-right{display:flex;align-items:center;gap:16px}
+.float-price{font-family:var(--ff-display);font-size:24px;font-weight:500}
+.float-btn{padding:12px 28px;border-radius:100px;border:none;background:linear-gradient(135deg,#1A1A1A,#2D2D2D);color:#fff;font-family:var(--ff-accent);font-size:11px;font-weight:500;letter-spacing:2px;text-transform:uppercase;transition:all .3s}
+.float-btn:hover{background:linear-gradient(135deg,#C97B9E,#E8A0BF)}
+
+/* ─── FOOTER ─── */
+footer{padding:clamp(48px,8vw,80px) clamp(20px,5vw,80px) 32px;background:#1A1A1A;color:#fff}
+.footer-inner{max-width:1100px;margin:0 auto}
+.footer-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:40px;margin-bottom:48px}
+.footer-brand{font-family:var(--ff-display);font-size:28px;font-weight:300;letter-spacing:6px;margin-bottom:16px}
+.footer-desc{font-size:13px;color:var(--gray-light);line-height:1.7;max-width:280px}
+.footer-col h4{font-family:var(--ff-accent);font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--rose-mid);margin-bottom:16px}
+.footer-col a{display:block;font-size:13px;color:var(--gray-light);margin-bottom:10px;transition:color .3s}
+.footer-col a:hover{color:var(--rose)}
+.social-row{display:flex;gap:12px}
+.social-circle{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-family:var(--ff-accent);font-size:10px;color:var(--gray-light);transition:all .3s}
+.social-circle:hover{border-color:var(--rose);color:var(--rose)}
+.newsletter-row{display:flex;gap:8px;margin-top:20px}
+.newsletter-row input{flex:1;padding:10px 14px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:transparent;color:#fff;font-family:var(--ff-body);font-size:12px;outline:none}
+.newsletter-row input:focus{border-color:var(--rose)}
+.newsletter-row button{padding:10px 16px;border-radius:8px;background:var(--rose-dark);border:none;color:#fff;font-family:var(--ff-accent);font-size:11px;letter-spacing:1px;text-transform:uppercase;transition:background .3s}
+.newsletter-row button:hover{background:var(--rose)}
+.footer-bottom{border-top:1px solid rgba(255,255,255,.08);padding-top:24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.footer-bottom p,.footer-bottom a{font-size:11px;color:#4B5563}
+
+/* ─── TOAST ─── */
+.toast{position:fixed;top:-80px;right:24px;z-index:9999;background:#fff;border-radius:16px;padding:16px 24px;box-shadow:0 12px 40px rgba(0,0,0,.12);border:1px solid var(--rose-mid);display:flex;align-items:center;gap:12px;transition:top .5s cubic-bezier(.22,1,.36,1)}
+.toast.show{top:120px}
+.toast-icon{width:36px;height:36px;border-radius:50%;background:var(--rose-light);display:flex;align-items:center;justify-content:center}
+.toast-title{font-family:var(--ff-accent);font-size:13px;font-weight:500}
+.toast-sub{font-size:11px;color:var(--gray)}
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div class="loader" id="loader">
+  <div class="loader-brand" id="loaderBrand">VELURIA</div>
+  <div class="loader-line" id="loaderLine"></div>
+  <div class="loader-tag" id="loaderTag">Sculpt Ribbed Leggings</div>
+</div>
+
+<!-- ANNOUNCE -->
+<div class="announce">
+  <div class="announce-track" id="announceTrack"></div>
+</div>
+
+<!-- NAV -->
+<nav class="nav" id="nav">
+  <a href="#" class="nav-brand">VELURIA</a>
+  <div class="nav-links">
+    <a href="#featured">Collezione</a>
+    <a href="#product">Shop</a>
+    <a href="#features">Dettagli</a>
+    <a href="#reviews">Recensioni</a>
+    <div class="cart-icon" id="cartIcon">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="1.5"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4zM3 6h18M16 10a4 4 0 01-8 0"/></svg>
+      <span class="cart-badge" id="cartBadge">0</span>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero-left">
+    <div class="hero-badge" id="heroBadge"><span class="badge-dot"></span><span class="badge-text">Edizione Limitata — Primavera 2026</span></div>
+    <h1 id="heroTitle">VELURIA</h1>
+    <div class="hero-divider" id="heroDivider"></div>
+    <h2 id="heroSubtitle">Sculpt Ribbed Leggings</h2>
+    <p class="hero-tagline" id="heroTagline">Disegnati per Muoverti. Creati per Stupire.</p>
+    <div class="hero-price" id="heroPrice">
+      <span class="price-main">€34</span><span class="price-decimal">.99</span>
+      <span class="price-old">€69.99</span><span class="price-badge">-50%</span>
+    </div>
+    <button class="hero-cta" id="heroCta" onclick="document.getElementById('product').scrollIntoView({behavior:'smooth'})">Scopri Ora</button>
+  </div>
+  <div class="hero-right"><img src="veluria-assets/img1.png" alt="Sculpt Ribbed Leggings"></div>
+  <div class="scroll-hint" id="scrollHint"><span>Scorri</span><div class="scroll-hint-line" id="scrollLine"></div></div>
+</section>
+
+<!-- IMAGE BANNER -->
+<section class="img-banner" id="imgBanner">
+  <div class="img-banner-left"><img src="veluria-assets/img2.png" alt="Leggings in palestra"></div>
+  <div class="img-banner-right">
+    <span class="section-tag">Progettati per la Performance</span>
+    <h2>Tessuto a costine<br><i>lavato a sabbia</i></h2>
+    <p>Il nostro esclusivo trattamento sand-wash dona al tessuto una morbidezza incomparabile. Ogni fibra viene trattata per offrirti la sensazione di una seconda pelle, dall'allenamento in palestra al brunch della domenica.</p>
+    <a href="#product" class="cta-link">Acquista Ora <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+  </div>
+</section>
+
+<!-- FEATURED COLLECTION -->
+<section class="featured" id="featured">
+  <div class="featured-header">
+    <div>
+      <span class="section-tag" style="text-align:left;margin-bottom:8px">La Nostra Selezione</span>
+      <h2>Collezione <i>Completa</i></h2>
+    </div>
+    <div class="featured-nav">
+      <button id="featPrev">←</button>
+      <button id="featNext">→</button>
+    </div>
+  </div>
+  <div class="featured-track" id="featuredTrack"></div>
+</section>
+
+<!-- PRODUCT DETAIL -->
+<section class="product-detail" id="product">
+  <div class="product-grid">
+    <div class="gallery" id="galleryCol">
+      <div class="gallery-main" id="galleryMain"><img id="mainImg" src="veluria-assets/img1.png" alt="Sculpt Ribbed Leggings"><div class="tag-best">★ Bestseller</div></div>
+      <div class="thumb-strip" id="thumbStrip"></div>
+    </div>
+    <div class="detail-right" id="detailRight">
+      <p class="breadcrumb">Home / Leggings / Sculpt Ribbed</p>
+      <h2 class="product-title">Sculpt Ribbed<br><i>Leggings</i></h2>
+      <div class="rating-row">
+        <div class="stars" id="starsRow"></div>
+        <span class="rating-text">4.9 (238 recensioni)</span>
+      </div>
+      <div class="detail-price">
+        <span class="detail-price-main">€34.99</span>
+        <span class="detail-price-old">€69.99</span>
+        <span class="detail-price-save">RISPARMI 50%</span>
+      </div>
+      <p class="detail-desc">Tessuto a costine ultra-morbido con trattamento sand-wash che scolpisce e sostiene. Ideali per yoga, pilates ed eleganza quotidiana. Design a vita alta con elasticità in quattro direzioni per una libertà totale.</p>
+      <div class="detail-divider"></div>
+
+      <div style="margin-bottom:24px">
+        <div class="selector-label"><span>Colore</span><span class="val" id="colorVal">Quarzo Rosa</span></div>
+        <div class="color-swatches" id="colorSwatches"></div>
+      </div>
+      <div style="margin-bottom:24px">
+        <div class="selector-label"><span>Taglia</span><span class="guide">Guida Taglie</span></div>
+        <div class="size-buttons" id="sizeButtons"></div>
+      </div>
+      <div class="qty-row">
+        <div class="selector-label"><span>Quantità</span></div>
+        <div class="qty-ctrl">
+          <button class="qty-btn" id="qtyMinus">−</button>
+          <span class="qty-val" id="qtyVal">1</span>
+          <button class="qty-btn" id="qtyPlus">+</button>
+        </div>
+      </div>
+      <button class="add-to-cart" id="addToCart">Aggiungi al Carrello — €34.99</button>
+      <div class="trust-row-mini">
+        <span class="trust-item"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--rose)" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>Spedizione Gratuita</span>
+        <span class="trust-item"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--rose)" stroke-width="2"><path d="M1 4v6h6M23 20v-6h-6M20.49 9A9 9 0 005.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 013.51 15"/></svg>Reso Gratuito 30gg</span>
+        <span class="trust-item"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--rose)" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Pagamento Sicuro</span>
+      </div>
+
+      <!-- Accordion -->
+      <div class="accordion" id="accordion"></div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <div class="features-inner">
+    <div class="section-header">
+      <span class="section-tag">Qualità Artigianale</span>
+      <h2 class="section-title">I <i>Dettagli</i> Contano</h2>
+    </div>
+    <div class="feature-grid" id="featureGrid"></div>
+  </div>
+</section>
+
+<!-- CTA BANNER -->
+<section class="cta-banner" id="ctaBanner">
+  <img src="veluria-assets/img3.png" alt="Lifestyle">
+  <div class="cta-banner-content">
+    <h2>Sentiti <i style="color:var(--rose)">Straordinaria</i></h2>
+    <p>Dal workout alla vita di tutti i giorni. Il comfort che meriti, lo stile che desideri.</p>
+    <button onclick="document.getElementById('product').scrollIntoView({behavior:'smooth'})">Acquista Ora</button>
+  </div>
+</section>
+
+<!-- COMPARISON -->
+<section class="comparison" id="compSection">
+  <div class="section-header">
+    <span class="section-tag">La Differenza</span>
+    <h2 class="section-title">Perché <i>Veluria</i>?</h2>
+  </div>
+  <div class="comp-table" id="compTable"></div>
+</section>
+
+<!-- REVIEWS -->
+<section class="reviews" id="reviews">
+  <div class="reviews-inner">
+    <div class="section-header">
+      <span class="section-tag">Recensioni Verificate</span>
+      <h2 class="section-title">Amate da <i>Migliaia</i></h2>
+      <div id="reviewStatsRow" style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:16px"></div>
+    </div>
+    <div class="review-grid" id="reviewGrid"></div>
+  </div>
+</section>
+
+<!-- TRUST -->
+<section class="trust-section">
+  <div class="trust-grid" id="trustGrid"></div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div><div class="footer-brand">VELURIA</div><p class="footer-desc">Ridefiniamo l'activewear con tessuti premium e design senza tempo. Ogni capo è progettato per muoversi con te.</p></div>
+      <div class="footer-col"><h4>Shop</h4><a href="#">Novità</a><a href="#">Bestseller</a><a href="#">Leggings</a><a href="#">Top Sportivi</a><a href="#">Accessori</a></div>
+      <div class="footer-col"><h4>Assistenza</h4><a href="#">Guida Taglie</a><a href="#">Spedizioni</a><a href="#">Resi</a><a href="#">Contattaci</a><a href="#">FAQ</a></div>
+      <div class="footer-col">
+        <h4>Seguici</h4>
+        <div class="social-row"><a href="#" class="social-circle">In</a><a href="#" class="social-circle">Tk</a><a href="#" class="social-circle">Pi</a></div>
+        <div style="margin-top:20px"><p style="font-family:var(--ff-accent);font-size:11px;color:#9CA3AF;margin-bottom:8px">Newsletter</p>
+        <div class="newsletter-row"><input placeholder="La tua email"><button>→</button></div></div>
+      </div>
+    </div>
+    <div class="footer-bottom"><p>© 2026 VELURIA. Tutti i diritti riservati.</p><div style="display:flex;gap:16px"><a href="#">Privacy</a><a href="#">Termini</a><a href="#">Cookie</a></div></div>
+  </div>
+</footer>
+
+<!-- FLOATING BAR -->
+<div class="floating-bar" id="floatingBar">
+  <div class="float-left">
+    <div class="float-thumb"><img src="veluria-assets/img1.png" alt=""></div>
+    <div><p class="float-name">Sculpt Ribbed Leggings</p><p class="float-color" id="floatColor">Quarzo Rosa</p></div>
+  </div>
+  <div class="float-right">
+    <span class="float-price" id="floatPrice">€34.99</span>
+    <button class="float-btn" id="floatBtn">Aggiungi al Carrello</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <div class="toast-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--rose-dark)" stroke-width="2"><path d="M9 12l2 2 4-4"/></svg></div>
+  <div><p class="toast-title">Aggiunto al carrello!</p><p class="toast-sub" id="toastSub">1x Sculpt Ribbed · Quarzo Rosa</p></div>
+</div>
+
+<script>
+gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
+
+/* ─── DATA ─── */
+const IMGS = ['veluria-assets/img1.png','veluria-assets/img2.png','veluria-assets/img3.png','veluria-assets/img4.png'];
+const COLORS = [
+  {name:'Quarzo Rosa',hex:'#E8A0BF',grad:'linear-gradient(145deg,#F3C1D6,#E8A0BF,#D4789E)'},
+  {name:'Nero Notte',hex:'#2D2D2D',grad:'linear-gradient(145deg,#4A4A4A,#2D2D2D,#1A1A1A)'},
+  {name:'Bianco Nuvola',hex:'#F5F0EB',grad:'linear-gradient(145deg,#FFFFFF,#F5F0EB,#E8E0D8)'},
+  {name:'Verde Salvia',hex:'#A8B5A0',grad:'linear-gradient(145deg,#C4D1BC,#A8B5A0,#8A9A80)'},
+  {name:'Lavanda',hex:'#C4B0D4',grad:'linear-gradient(145deg,#DDD0EA,#C4B0D4,#A890BE)'},
+  {name:'Caramello',hex:'#C4A07A',grad:'linear-gradient(145deg,#DCC4A4,#C4A07A,#A88460)'},
+];
+const SIZES = ['XS','S','M','L','XL'];
+const FEATURES = [
+  {title:'Tessuto Sand-Wash',desc:'Morbidezza unica che sembra una seconda pelle',icon:'<path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 007.92 12.446A9 9 0 1112 3z"/>'},
+  {title:'Vita Alta Scolpente',desc:'Effetto contenitivo con comfort senza cuciture',icon:'<path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>'},
+  {title:'Elasticità 4 Direzioni',desc:'Libertà di movimento in ogni posizione',icon:'<path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07"/>'},
+  {title:'Anti-Trasparenza',desc:'Copertura totale, anche durante gli squat',icon:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>'},
+];
+const COMP_ROWS = [
+  ['Tessuto a costine Sand-Wash','✓','—'],['Vita alta scolpente','✓','—'],
+  ['Elasticità in 4 direzioni','✓','—'],['Garanzia anti-trasparenza','✓','—'],
+  ['Packaging premium','✓','—'],['Reso gratuito 30 giorni','✓','—'],
+  ['Trasparente dopo il lavaggio','—','✗'],['Pilling dopo 3 utilizzi','—','✗'],
+];
+const REVIEWS = [
+  {name:'Giulia M.',init:'GM',color:'#E8A0BF',text:"Qualità incredibile per il prezzo. Il tessuto a costine è morbidissimo e la vita alta resta su durante tutto l'allenamento. Ne ho ordinati 3 colori!",date:'2 settimane fa'},
+  {name:'Sofia R.',init:'SR',color:'#C97B9E',text:"Finalmente dei leggings davvero anti-trasparenza! La texture sand-wash sembra premium. La mia istruttrice di yoga mi ha chiesto dove li ho comprati.",date:'1 settimana fa'},
+  {name:'Alessia T.',init:'AT',color:'#A8B5A0',text:"Il Verde Salvia dal vivo è stupendo. Questi leggings hanno rimpiazzato tutti gli altri. L'effetto scolpente in vita è perfezione pura.",date:'3 giorni fa'},
+];
+const TRUST = [
+  {title:'Spedizione Gratuita',desc:'Su tutti gli ordini, in tutta Europa',icon:'<path d="M5 12h14M12 5l7 7-7 7"/>'},
+  {title:'Reso Gratuito 30gg',desc:'Nessuna domanda, rimborso garantito',icon:'<path d="M1 4v6h6M23 20v-6h-6M20.49 9A9 9 0 005.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 013.51 15"/>'},
+  {title:'Pagamento Sicuro',desc:'Checkout crittografato SSL',icon:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>'},
+  {title:'Qualità Premium',desc:'Progettati per durare',icon:'<path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/>'},
+];
+const ACCORDION = [
+  {title:'Descrizione Prodotto',content:'I nostri Sculpt Ribbed Leggings sono realizzati con un tessuto a costine trattato con tecnica sand-wash per una morbidezza straordinaria. Il design a vita alta offre un effetto scolpente naturale senza compressione eccessiva. L\'elasticità in 4 direzioni ti permette di muoverti liberamente in ogni posizione, dallo yoga all\'allenamento intenso.'},
+  {title:'Materiali e Composizione',content:'88% Nylon, 12% Spandex. Tessuto a costine con trattamento Sand-Wash. Lavabile in lavatrice a 30°. Non asciugare in asciugatrice. Non stirare.'},
+  {title:'Spedizione e Resi',content:'Spedizione gratuita in tutta Europa in 5-8 giorni lavorativi. Reso gratuito entro 30 giorni dalla consegna. Il rimborso viene elaborato entro 3-5 giorni lavorativi dalla ricezione del reso.'},
+  {title:'Guida alle Taglie',content:'XS: 36-38 EU | S: 38-40 EU | M: 40-42 EU | L: 42-44 EU | XL: 44-46 EU. Se sei tra due taglie, consigliamo la taglia più piccola per un effetto più scolpente.'},
+];
+
+// Collection items — 8 products for the carousel
+const COLLECTION = [
+  {name:'Sculpt Ribbed',tag:'BESTSELLER',price:'34.99',was:'69.99',img:'veluria-assets/img1.png',colors:['#E8A0BF','#2D2D2D','#A8B5A0']},
+  {name:'Power Seamless',tag:'NOVITÀ',price:'39.99',was:'79.99',img:'veluria-assets/img4.png',colors:['#6B8CC7','#2D2D2D','#E8A0BF']},
+  {name:'Ultra Soft High-Rise',tag:'',price:'36.99',was:'74.99',img:'veluria-assets/img2.png',colors:['#C4A07A','#2D2D2D','#F5F0EB']},
+  {name:'Ribbed Flare',tag:'PRESTO',price:'42.99',was:'84.99',img:'veluria-assets/img3.png',colors:['#C4A07A','#C4B0D4','#2D2D2D']},
+  {name:'Contour Sculpt',tag:'',price:'37.99',was:'75.99',img:'veluria-assets/img1.png',colors:['#E8A0BF','#A8B5A0','#C4A07A']},
+  {name:'Everyday Essential',tag:'TOP RATED',price:'29.99',was:'59.99',img:'veluria-assets/img4.png',colors:['#6B8CC7','#F5F0EB','#2D2D2D']},
+  {name:'Studio Flow',tag:'',price:'38.99',was:'77.99',img:'veluria-assets/img2.png',colors:['#C4A07A','#E8A0BF','#A8B5A0']},
+  {name:'Performance Pro',tag:'NOVITÀ',price:'44.99',was:'89.99',img:'veluria-assets/img3.png',colors:['#C4A07A','#2D2D2D','#C4B0D4']},
+];
+
+let selColor=0,selSize=2,qty=1,cartCount=0,currentImg=0;
+const starSVG='<svg width="14" height="14" viewBox="0 0 24 24" fill="#E8A0BF"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>';
+
+/* ─── BUILD DOM ─── */
+function build(){
+  // Marquee
+  const mTxt='✦ SPEDIZIONE GRATUITA SU TUTTI GLI ORDINI ✦ RESO GRATUITO 30 GIORNI ✦ QUALITÀ PREMIUM ✦ DESIGN ITALIANO ✦ ';
+  document.getElementById('announceTrack').innerHTML='<span>'+mTxt.repeat(10)+'</span><span>'+mTxt.repeat(10)+'</span>';
+
+  // Thumbnails
+  document.getElementById('thumbStrip').innerHTML=IMGS.map((src,i)=>'<div class="thumb'+(i===0?' active':'')+'" data-i="'+i+'"><img src="'+src+'" alt=""></div>').join('');
+
+  // Stars
+  document.getElementById('starsRow').innerHTML=starSVG.repeat(5);
+  document.getElementById('reviewStatsRow').innerHTML=starSVG.repeat(5)+'<span style="font-family:var(--ff-accent);font-size:14px;color:var(--gray);margin-left:4px">4.9 media — 238 recensioni</span>';
+
+  // Swatches
+  document.getElementById('colorSwatches').innerHTML=COLORS.map((c,i)=>'<button class="swatch'+(i===0?' active':'')+'" data-ci="'+i+'" style="background:'+c.grad+'"></button>').join('');
+
+  // Sizes
+  document.getElementById('sizeButtons').innerHTML=SIZES.map((s,i)=>'<button class="size-btn'+(i===2?' active':'')+'" data-si="'+i+'">'+s+'</button>').join('');
+
+  // Features
+  document.getElementById('featureGrid').innerHTML=FEATURES.map(f=>'<div class="feature-card"><div class="feature-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--rose-dark)" stroke-width="1.5">'+f.icon+'</svg></div><h3>'+f.title+'</h3><p>'+f.desc+'</p></div>').join('');
+
+  // Comparison
+  let ch='<div class="comp-header"><span></span><span style="color:var(--rose-mid)">Veluria</span><span style="color:var(--gray)">Altri</span></div>';
+  COMP_ROWS.forEach((r,i)=>{ch+='<div class="comp-row" style="background:'+(i%2===0?'#fff':'var(--rose-pale)')+'"><span>'+r[0]+'</span><span style="color:'+(r[1]==='✓'?'var(--rose-dark)':'')+'">'+r[1]+'</span><span style="color:#D1D5DB">'+r[2]+'</span></div>';});
+  document.getElementById('compTable').innerHTML=ch;
+
+  // Reviews
+  document.getElementById('reviewGrid').innerHTML=REVIEWS.map(r=>'<div class="review-card"><div class="review-stars">'+starSVG.repeat(5)+'</div><p class="review-text">"'+r.text+'"</p><div class="review-author"><div class="review-avatar" style="background:linear-gradient(135deg,'+r.color+','+r.color+'99)">'+r.init+'</div><div><div class="review-name">'+r.name+' <svg width="14" height="14" viewBox="0 0 24 24" fill="var(--rose)"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div><span class="review-meta">Acquisto Verificato · '+r.date+'</span></div></div></div>').join('');
+
+  // Trust
+  document.getElementById('trustGrid').innerHTML=TRUST.map(t=>'<div class="trust-block"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--rose-dark)" stroke-width="1.5">'+t.icon+'</svg><h4>'+t.title+'</h4><p>'+t.desc+'</p></div>').join('');
+
+  // Accordion
+  document.getElementById('accordion').innerHTML=ACCORDION.map((a,i)=>'<div class="accordion-item"><button class="accordion-btn" data-ai="'+i+'">'+a.title+'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button><div class="accordion-content"><div class="accordion-content-inner">'+a.content+'</div></div></div>').join('');
+
+  // Featured collection
+  document.getElementById('featuredTrack').innerHTML=COLLECTION.map(p=>'<div class="product-card"><div class="product-card-img"><img src="'+p.img+'" alt="'+p.name+'">'+(p.tag?'<div class="product-card-tag">'+p.tag+'</div>':'')+'<div class="product-card-colors">'+p.colors.map(c=>'<span style="background:'+c+'"></span>').join('')+'</div></div><h3>'+p.name+'</h3><div class="card-price"><span class="now">€'+p.price+'</span><span class="was">€'+p.was+'</span></div></div>').join('');
+}
+
+/* ─── EVENTS ─── */
+function bindEvents(){
+  // Thumbnails
+  document.getElementById('thumbStrip').addEventListener('click',e=>{
+    const t=e.target.closest('.thumb');if(!t)return;
+    currentImg=+t.dataset.i;
+    document.getElementById('mainImg').src=IMGS[currentImg];
+    document.querySelectorAll('.thumb').forEach((x,i)=>x.classList.toggle('active',i===currentImg));
+    gsap.fromTo('#galleryMain',{scale:.96,opacity:.7},{scale:1,opacity:1,duration:.5,ease:'power2.out'});
+  });
+
+  // Swatches
+  document.getElementById('colorSwatches').addEventListener('click',e=>{
+    const s=e.target.closest('.swatch');if(!s)return;
+    selColor=+s.dataset.ci;
+    document.getElementById('colorVal').textContent=COLORS[selColor].name;
+    document.getElementById('floatColor').textContent=COLORS[selColor].name;
+    document.querySelectorAll('.swatch').forEach((x,i)=>x.classList.toggle('active',i===selColor));
+  });
+
+  // Sizes
+  document.getElementById('sizeButtons').addEventListener('click',e=>{
+    const b=e.target.closest('.size-btn');if(!b)return;
+    selSize=+b.dataset.si;
+    document.querySelectorAll('.size-btn').forEach((x,i)=>x.classList.toggle('active',i===selSize));
+  });
+
+  // Qty
+  document.getElementById('qtyMinus').onclick=()=>{qty=Math.max(1,qty-1);updateQty()};
+  document.getElementById('qtyPlus').onclick=()=>{qty=Math.min(10,qty+1);updateQty()};
+
+  // Add to cart
+  const addFn=()=>{
+    cartCount+=qty;
+    document.getElementById('cartBadge').textContent=cartCount;
+    document.getElementById('cartBadge').classList.add('show');
+    document.getElementById('toastSub').textContent=qty+'x Sculpt Ribbed · '+COLORS[selColor].name;
+    document.getElementById('toast').classList.add('show');
+    setTimeout(()=>document.getElementById('toast').classList.remove('show'),2500);
+  };
+  document.getElementById('addToCart').onclick=addFn;
+  document.getElementById('floatBtn').onclick=addFn;
+
+  // Nav scroll
+  window.addEventListener('scroll',()=>{
+    document.getElementById('nav').classList.toggle('scrolled',window.scrollY>60);
+    document.getElementById('floatingBar').classList.toggle('show',window.scrollY>1400);
+  },{passive:true});
+
+  // Accordion
+  document.querySelectorAll('.accordion-btn').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const content=btn.nextElementSibling;
+      const isOpen=btn.classList.contains('open');
+      document.querySelectorAll('.accordion-btn').forEach(b=>{b.classList.remove('open');b.nextElementSibling.style.maxHeight=null});
+      if(!isOpen){btn.classList.add('open');content.style.maxHeight=content.scrollHeight+'px';}
+    });
+  });
+
+  // Featured carousel drag + arrows
+  const track=document.getElementById('featuredTrack');
+  let isDragging=false,startX,scrollLeft;
+  track.addEventListener('mousedown',e=>{isDragging=true;startX=e.pageX-track.offsetLeft;scrollLeft=track.scrollLeft;track.style.cursor='grabbing'});
+  track.addEventListener('mouseleave',()=>{isDragging=false;track.style.cursor='grab'});
+  track.addEventListener('mouseup',()=>{isDragging=false;track.style.cursor='grab'});
+  track.addEventListener('mousemove',e=>{if(!isDragging)return;e.preventDefault();const x=e.pageX-track.offsetLeft;track.scrollLeft=scrollLeft-(x-startX)*1.5});
+  track.style.overflowX='auto';track.style.scrollbarWidth='none';track.style.msOverflowStyle='none';
+  // Hide scrollbar
+  const ss=document.createElement('style');ss.textContent='.featured-track::-webkit-scrollbar{display:none}';document.head.appendChild(ss);
+  document.getElementById('featPrev').onclick=()=>{track.scrollBy({left:-310,behavior:'smooth'})};
+  document.getElementById('featNext').onclick=()=>{track.scrollBy({left:310,behavior:'smooth'})};
+}
+
+function updateQty(){
+  document.getElementById('qtyVal').textContent=qty;
+  const total=(34.99*qty).toFixed(2);
+  document.getElementById('addToCart').textContent='Aggiungi al Carrello — €'+total;
+  document.getElementById('floatPrice').textContent='€'+total;
+}
+
+/* ═══ GSAP ═══ */
+function animateLoader(){
+  const tl=gsap.timeline({onComplete:()=>{
+    gsap.to('#loader',{opacity:0,duration:.5,ease:'power2.inOut',onComplete:()=>{
+      document.getElementById('loader').style.display='none';
+      animateHero();setupScrollAnims();
+    }});
+  }});
+  tl.to('#loaderBrand',{opacity:1,duration:.8,ease:'power2.out'})
+    .to('#loaderLine',{width:120,duration:.6,ease:'power2.inOut'},'-=.3')
+    .to('#loaderTag',{opacity:1,duration:.5,ease:'power2.out'},'-=.2')
+    .to({},{duration:.3});
+}
+
+function animateHero(){
+  const titleEl=document.getElementById('heroTitle');
+  const text=titleEl.textContent;
+  titleEl.innerHTML=text.split('').map(ch=>ch===' '?' ':'<span class="char">'+ch+'</span>').join('');
+
+  const tl=gsap.timeline();
+  tl.to('#heroTitle .char',{y:0,opacity:1,duration:.8,stagger:.04,ease:'power4.out'})
+    .to('#heroDivider',{scaleX:1,duration:.5,ease:'power2.inOut'},'-=.3')
+    .to('#heroSubtitle',{opacity:1,duration:.5,ease:'power2.out'},'-=.2')
+    .to('#heroBadge',{opacity:1,duration:.4,ease:'power2.out'},'-=.3')
+    .to('#heroTagline',{opacity:1,duration:.4,ease:'power2.out'},'-=.2')
+    .to('#heroPrice',{opacity:1,duration:.4,ease:'power2.out'},'-=.2')
+    .to('#heroCta',{opacity:1,duration:.4,ease:'power2.out'},'-=.2')
+    .to('#scrollHint',{opacity:.4,duration:.4},'-=.1')
+    .to('#scrollLine',{height:32,duration:.6,ease:'power1.inOut'},'-=.3');
+
+  // Hero image parallax
+  gsap.to('.hero-right img',{yPercent:15,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:true}});
+}
+
+function setupScrollAnims(){
+  // Hero content fade
+  gsap.to('.hero-left',{y:-80,opacity:0,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'60% top',scrub:true}});
+  gsap.to('#scrollHint',{opacity:0,scrollTrigger:{trigger:'.hero',start:'20% top',end:'40% top',scrub:true}});
+
+  // Image banner
+  gsap.from('.img-banner-left img',{scale:1.15,ease:'none',scrollTrigger:{trigger:'.img-banner',start:'top bottom',end:'bottom top',scrub:true}});
+  gsap.from('.img-banner-right > *',{y:40,opacity:0,stagger:.12,duration:.8,ease:'power3.out',scrollTrigger:{trigger:'.img-banner',start:'top 70%'}});
+
+  // Featured collection cards
+  ScrollTrigger.batch('.product-card',{
+    onEnter:els=>gsap.from(els,{y:50,opacity:0,stagger:.08,duration:.6,ease:'power3.out',overwrite:true}),
+    start:'top 90%',
+  });
+
+  // Product detail
+  gsap.from('#galleryCol',{x:-50,opacity:0,duration:1,ease:'power3.out',scrollTrigger:{trigger:'#product',start:'top 75%'}});
+  gsap.to('#detailRight',{opacity:1,duration:1,ease:'power3.out',scrollTrigger:{trigger:'#product',start:'top 70%'}});
+
+  // Features
+  ScrollTrigger.batch('.feature-card',{
+    onEnter:els=>gsap.to(els,{opacity:1,y:0,stagger:.12,duration:.7,ease:'power3.out',overwrite:true}),
+    start:'top 85%',
+  });
+
+  // CTA banner parallax
+  gsap.to('.cta-banner img',{yPercent:20,ease:'none',scrollTrigger:{trigger:'.cta-banner',start:'top bottom',end:'bottom top',scrub:true}});
+  gsap.from('.cta-banner-content > *',{y:30,opacity:0,stagger:.15,duration:.8,ease:'power3.out',scrollTrigger:{trigger:'.cta-banner',start:'top 60%'}});
+
+  // Comparison
+  ScrollTrigger.batch('.comp-row',{
+    onEnter:els=>gsap.to(els,{opacity:1,x:0,stagger:.06,duration:.5,ease:'power2.out',overwrite:true}),
+    start:'top 90%',
+  });
+
+  // Reviews
+  ScrollTrigger.batch('.review-card',{
+    onEnter:els=>gsap.to(els,{opacity:1,y:0,stagger:.15,duration:.7,ease:'power3.out',overwrite:true}),
+    start:'top 85%',
+  });
+
+  // Trust
+  ScrollTrigger.batch('.trust-block',{
+    onEnter:els=>gsap.to(els,{opacity:1,y:0,stagger:.1,duration:.5,ease:'power2.out',overwrite:true}),
+    start:'top 90%',
+  });
+
+  // Section tags/titles
+  document.querySelectorAll('.section-tag').forEach(el=>{
+    gsap.from(el,{y:20,opacity:0,duration:.6,ease:'power2.out',scrollTrigger:{trigger:el,start:'top 85%'}});
+  });
+  document.querySelectorAll('.section-title').forEach(el=>{
+    gsap.from(el,{y:30,opacity:0,duration:.8,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 85%'}});
+  });
+}
+
+/* ─── INIT ─── */
+document.addEventListener('DOMContentLoaded',()=>{
+  build();
+  bindEvents();
+  updateQty();
+  animateLoader();
+});
+</script>
+</body>
+</html>
